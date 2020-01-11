@@ -76,3 +76,42 @@ Watchpoints are managed via the `watchpoint` object, which is accessible through
       cpu.debugger.watchpoints.removeAt(0xFFC180);
 
 Similar to breakpoints, watchpoints can also be delayed or temporarily deactivated. 
+
+## Logging
+
+Moira provides a logging mode that can be turned on and off via the following function calls:
+
+    debugger.enableLogging()
+    debugger.disableLogging()
+
+When logging is enabled, Moira writes the contents of all registers to a log buffer. The log buffer is a ring buffer whose capacity is determined at compile time by a preprocessor constant in `MoiraConfig.h`. The default capacity is 256:
+
+    #define LOG_BUFFER_CAPACITY 256
+
+The `debugger` object provides API functions for querying the number of records stores in the buffer, reading a record, and clearing the buffer.
+
+#### Examples:
+
+- Start over with a clean log buffer:
+
+      debugger.clearLog()
+
+- Determine the number of entries stored in the log buffer:
+
+      debugger.loggedInstructions()
+
+  If the emulator has run for a few cycles, the return value is 'LOG_BUFFER_CAPACITY' and does not change thereafter. 
+
+- Read the most recently recorded entry from the log buffer
+
+      debugger.logEntry(0)
+
+  Increasing values of the passed integer move us further back in time.
+
+- Read the oldest recorded entry from the log buffer
+
+      debugger.logEntry(debugger.loggedInstructions() - 1)
+
+  Instead of function `logEntry()`, function `logEntryAbs()` can be called which addresses the log buffer in reversed order. I.e., `logEntryAbs(0)` returns the oldest entry from the buffer.
+
+
