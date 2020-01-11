@@ -14,31 +14,38 @@ The purpose of breakpoints is to monitor the execution of a program at certain m
 
 is executed. This virtual function does nothing by default, but can be overwritten freely in the derived CPU class. 
 
-Breakpoints are managed via the `breakpoint` object, which is accessible through the `debugger` object. Examples:
+Breakpoints are managed via the `breakpoint` object, which is accessible through the `debugger` object. 
 
-    cpu.debugger.breakpoints.addAt(0xE00000);
+#### Examples:
 
-Sets a breakpoint at address 0xE00000.
+- Set a breakpoint at address 0xE00000:
 
-    cpu.debugger.breakpoints.addAt(0xFF0000, 4);
+      cpu.debugger.breakpoints.addAt(0xE00000);
 
-Sets a breakpoint at address 0xFF0000. The additional parameter forces to skip the breakpoint a certain of number of times. A value of 4, as in this example, means that the breakpoint is passed 4 times before the CPU signals that it has been reached.
+- Set a breakpoint at address 0xE00000 with a signal delay:
 
-    cpu.debugger.breakpoints.removeAt(0xFF0000)
+      cpu.debugger.breakpoints.addAt(0xFF0000, 4);
 
-Removes the breakpoint at address 0xFF0000.
+  The additional parameter forces to skip the breakpoint a certain of number of times. A value of 4, as in this example, means that the breakpoint is passed 4 times before the CPU signals that it has been reached.
 
-Breakpoints can be disabled temporarily without removing them entirely. Examples:
+- Remove the breakpoint at address 0xFF0000:
 
-    cpu.debugger.breakpoints.disableAt(0xFF0000);
+      cpu.debugger.breakpoints.removeAt(0xFF0000)
 
-Disables the breakpoint at address 0xFF0000. 
 
-    cpu.debugger.breakpoints.enableAt(0xFF0000);
+Breakpoints can be disabled temporarily without removing them entirely. 
 
-Reactivates the breakpoint at address 0xFF0000. 
+#### Examples:
 
-Breakpoints can be utilized to emulate the well-known single-stepping features *step into* and **stop over**. The Debugger provides the following two functions for this purpose:
+- Disable the breakpoint at address 0xFF0000:
+
+      cpu.debugger.breakpoints.disableAt(0xFF0000);
+
+- Reactivate the breakpoint at address 0xFF0000: 
+
+      cpu.debugger.breakpoints.enableAt(0xFF0000);
+
+Breakpoints can be utilized to emulate the well-known single-stepping features *step into* and *stop over*. The Debugger provides the following two functions for this purpose:
 
     void stepInto();
 
@@ -56,14 +63,16 @@ Watchpoints are used to monitor read and write accesses to certain memory addres
 
 is executed. This virtual function does nothing by default, but can be overwritten freely in the derived CPU class. 
 
-Watchpoints are managed via the `watchpoint` object, which is accessible through the `debugger` object. Examples:
+Watchpoints are managed via the `watchpoint` object, which is accessible through the `debugger` object. 
 
-    cpu.debugger.watchpoints.addAt(0xFFC180);
+#### Examples:
 
-Sets a watchpoint at address 0xFFC180.
+- Set a watchpoint at address 0xFFC180:       
 
-    cpu.debugger.watchpoints.removeAt(0xFFC180);
+      cpu.debugger.watchpoints.addAt(0xFFC180);
 
-Removed the watchpoint at address 0xFFC180.
+- Remove the watchpoint at address 0xFFC180:    
+
+      cpu.debugger.watchpoints.removeAt(0xFFC180);
 
 Similar to breakpoints, watchpoints can also be delayed or temporarily deactivated. 
