@@ -1,0 +1,69 @@
+# How to use the debugger
+
+Moira comes with an integrated debugger that provides the following three basic functionalities:
+
+- Setting breakpoints
+- Setting watchpoints
+- Recording all recently executed instructions in a ring buffer
+
+## Breakpoints
+
+The purpose of breakpoints is to monitor the execution of a program at certain memory addresses. As soon as the program counter reaches one of the monitored memory addresses, function
+
+    void breakpointReached(u32 addr);
+
+is executed. This virtual function does nothing by default, but can be overwritten freely in the derived CPU class. 
+
+Breakpoints are managed via the `breakpoint` object, which is accessible through the `debugger` object. Examples:
+
+    cpu.debugger.breakpoints.addAt(0xE00000);
+
+Sets a breakpoint at address 0xE00000.
+
+    cpu.debugger.breakpoints.addAt(0xFF0000, 4);
+
+Sets a breakpoint at address 0xFF0000. The additional parameter forces to skip the breakpoint a certain of number of times. A value of 4, as in this example, means that the breakpoint is passed 4 times before the CPU signals that it has been reached.
+
+    cpu.debugger.breakpoints.removeAt(0xFF0000)
+
+Removes the breakpoint at address 0xFF0000.
+
+Breakpoints can be disabled temporarily without removing them entirely. Examples:
+
+    cpu.debugger.breakpoints.disableAt(0xFF0000);
+
+Disables the breakpoint at address 0xFF0000. 
+
+    cpu.debugger.breakpoints.enableAt(0xFF0000);
+
+Reactivates the breakpoint at address 0xFF0000. 
+
+Breakpoints can be utilized to emulate the well-known single-stepping features *step into* and **stop over**. The Debugger provides the following two functions for this purpose:
+
+    void stepInto();
+
+This function sets a breakpoint on the instruction that is going to be executed next. The breakpoint is *soft* which means that it is deleted automatically when reached. 
+
+    void stepOver();
+
+This function sets a soft breakpoint on the instruction that is next to the currently executed instruction in memory.  Note: If the current instruction performs a jump, this instruction might never be reached. 
+
+## Watchpoints
+
+Watchpoints are used to monitor read and write accesses to certain memory addresses. As soon as a monitored memory address is read or written, function
+
+    void watchpointReached(u32 addr);
+
+is executed. This virtual function does nothing by default, but can be overwritten freely in the derived CPU class. 
+
+Watchpoints are managed via the `watchpoint` object, which is accessible through the `debugger` object. Examples:
+
+    cpu.debugger.watchpoints.addAt(0xFFC180);
+
+Sets a watchpoint at address 0xFFC180.
+
+    cpu.debugger.watchpoints.removeAt(0xFFC180);
+
+Removed the watchpoint at address 0xFFC180.
+
+Similar to breakpoints, watchpoints can also be delayed or temporarily deactivated. 
