@@ -1,5 +1,3 @@
-# Usage
-
 ## Adding Moira
 
 To integrate Moira into your own application, simply copy the contents of subfolder *Moira* to your application. All other files in this repository are only needed to create the test application.
