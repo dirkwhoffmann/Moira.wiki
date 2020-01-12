@@ -1,4 +1,4 @@
-# Disassembler
+## Overview
 
 Moira comes with a built-in disassembler which allows to create textual representations for instructions, the program counter and the status register.
 
