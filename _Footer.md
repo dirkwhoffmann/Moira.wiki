@@ -1,0 +1,1 @@
+(C)copyright 2020 Dirk W. Hoffmann
