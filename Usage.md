@@ -38,42 +38,43 @@ Please keep in mind that during the reset process the Motorola 68000 CPU reads t
 
 Once implemented, Moira accesses memory with this function during reset. Hence, the initial stack pointer and the program counter can be passed to the CPU even without memory being ready for operation.
 
-The disassembler is subject to a similar problem. By default the disassembler calls *read16()* to grab data words from memory. This causes problems when reading certain memory locations triggers side effects (e.g. reading an OCS register on the Amiga). In Moira this problem can be avoided by redirecting all memory accessed of the disassembler to another function. This is done by implementing the following function:
+The disassembler is subject to a similar issue. By default it calls *read16()* to grab data words from memory. This default behaviour is not adequate, e.g., for emulating an Amiga, because reading certain OCS or CIA registers causes side effects. In Moira this problem can be avoided by redirecting the disassembler to another read function. This is done by implementing
 
 - **u16 read16Dasm(u32 *addr*)**
 
-If this function is implemented in your subclass, it should return the exact same values as the already implemented function *read16()* would. Only the side effects that would occur on real hardware are not carried out in 'read16Dasm()‘.
+If this function is implemented in your subclass, it should return the exact same values as the already implemented function *read16()* would. Only side effects that would occur on real hardware are not carried out.
 
 ## Interrupts 
 
-Interrupts of the Motorola 68000 CPU are controlled via three external pins. The values of these pins encode the so-called Interrupt Priority Level (IPL), ranging from 0 to 7. The IPL is set to 0 on reset and can be read and set using the following function:
+The Motorola 68000 CPU has three interrupt pins that are accessible from outside. The values of these pins encode the so-called Interrupt Priority Level (IPL), ranging from 0 to 7. The IPL is set to 0 on reset and can be read and set using the following function:
 
-- *** u8 getIPL()***
-- 
-Returns the current interrupt level set on the IPL pins.
+- **u8 getIPL()**
 
- ***void setIPL(u8 level)***
+  Returns the current interrupt level set on the IPL pins.
 
-Set the IPL pins to the specified value.
+- **void setIPL(u8 *level*)**
 
+  Sets the IPL pins to the specified value.
 
 ## Timing
 
 Internally, Moira holds a variable called *clock* which counts the number of CPU cycles that have elapsed since power-up. To determine the execution time of certain instructions, you can query this variable as follows:
 
-    i64 now = cpu.getClock()
-     cpu.execute();
-    I64 elapsedCycles = cpu.getClock() - now;
+    i64 now = cpu.getClock();
+     
+    cpu.execute();
 
-One of the key features of Moira is to provide information about the number of cycles that have passed between two bus accesses. This information is transmitted via callback function
+    i64 elapsedCycles = cpu.getClock() - now;
 
-- Void sync(int cycles)
+One of the key features of Moira is to provide information about the number of cycles that have passed between two bus accesses. This information is transmitted via the following callback function:
 
- that is called each time the CPU accesses memory. The passed integer value indicates the number of cycles that have elapsed since the last call of this function. The default implementation simply adds up the passed cycle counts:
+- **void sync(int cycles)**
+
+This function is called each time the CPU accesses memory. The passed integer value indicates the number of cycles that have elapsed since the last call of this function. The default implementation simply adds up the passed cycle counts:
 
     virtual void sync(int cycles) 
     { 
         clock += cycles;  
     }
 
-In vAmiga this function is utilized to emulate bus sharing between the CPU and coprocessor hardware. As soon as the CPU tries to access memory, vAmiga intercepts the access in the *sync()* function and emulates the external hardware up to the point in time the CPU has already reached. Later, when the actual memory access takes place, vAmiga can determine exactly whether the bus is blocked or not. If it is, the CPU is virtually suspended by increasing variable *clock* by a certain number of wait states.
+In vAmiga this function is utilized to emulate bus sharing between the CPU and coprocessor hardware. As soon as the CPU tries to access memory, vAmiga intercepts the access in *sync()* and emulates the external hardware up to the point in time the CPU has already reached. Later, when the actual memory access takes place, vAmiga can determine exactly whether the bus is blocked or not. If it is, the CPU is virtually suspended by increasing variable *clock* by a certain number of wait states.
